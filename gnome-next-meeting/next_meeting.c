@@ -295,9 +295,13 @@ nm_consider(NextMeeting *nm,
 }
 
 /*
- * Orders two events soonest-first, falling back to the meetings' identity
- * hashes and then to the event kind so that the result is total and does not
- * depend on the order the calendars were read in.
+ * Orders two events soonest-first. When two events land on the exact same
+ * second, an end is placed before a start - so a meeting wrapping up is
+ * shown above a different meeting beginning right then, rather than the two
+ * landing in an order that depends on their identity hashes. Only once both
+ * @when and @kind agree does the identity hash break the remaining tie, so
+ * the result is total and does not depend on the order the calendars were
+ * read in.
  */
 static gint
 nm_event_compare(gconstpointer a, gconstpointer b)
@@ -309,12 +313,12 @@ nm_event_compare(gconstpointer a, gconstpointer b)
         return left->when < right->when ? -1 : 1;
     }
 
-    if (left->key != right->key) {
-        return left->key < right->key ? -1 : 1;
+    if (left->kind != right->kind) {
+        return left->kind == NM_EVENT_END ? -1 : 1;
     }
 
-    if (left->kind != right->kind) {
-        return left->kind < right->kind ? -1 : 1;
+    if (left->key != right->key) {
+        return left->key < right->key ? -1 : 1;
     }
 
     return 0;

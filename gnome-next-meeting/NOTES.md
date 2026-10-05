@@ -50,7 +50,7 @@ parsing that calls into the above - the last of which is exercised end to
 end by `test-cli.sh` (see below), since it needs the real compiled binary
 rather than being unit-testable in isolation.
 
-`test_next_meeting.c` uses GLib's `GTest` framework (51 cases) and covers: the
+`test_next_meeting.c` uses GLib's `GTest` framework (52 cases) and covers: the
 `----` marker; start and end line formatting including the space/`-` markers;
 sub-minute truncation; a meeting starting exactly now counting as in progress;
 a meeting that began yesterday, and one spanning the whole of today from both
@@ -169,10 +169,12 @@ a live EDS session, so it stays manual (see below and "Known gaps").
   `time_t`, so they are excluded before any time math runs.
 - One broken/offline calendar does not abort the run: it is skipped and the
   error cleared, so the other calendars are still checked.
-- Events are sorted by time, then by `nm_key()`, then by `NmEventKind` (so a
-  start precedes an end landing on the same second). Events matching in all
-  three are the same occurrence counted twice — which happens when one meeting
-  is subscribed in two enabled calendars, since the copies share a UID — and
+- Events are sorted by time, then by `NmEventKind` (an end precedes a start
+  landing on the same second — so a meeting wrapping up is shown above a
+  different one beginning right then), then by `nm_key()`. Events matching in
+  all three are the same occurrence counted twice — which happens when one
+  meeting is subscribed in two enabled calendars, since the copies share a
+  UID — and
   `nm_sort()` collapses them, so duplicates cannot eat the three available
   lines. De-duplication happens before the line limit is applied, and requires
   equality to the second: two copies whose start times differ at all are

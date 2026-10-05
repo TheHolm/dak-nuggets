@@ -1,5 +1,18 @@
 # Release notes — gnome-next-meeting
 
+## v0.4.1
+
+- **Fix: a meeting ending exactly when another starts now always sorts
+  above the starting one.** Previously, which of the two lines came first
+  depended on the meetings' internal identity hashes - effectively random
+  from a user's point of view - because the sort order checked that hash
+  before the event's kind. `nm_event_compare()` now checks the event kind
+  (end vs. start) right after the timestamp, before the identity hash, so an
+  end landing on the same second as a different meeting's start is always
+  shown first. Two coinciding events of the *same* kind (e.g. two meetings
+  both ending, or both starting, at once) are unaffected and still fall
+  back to the identity hash to decide their order.
+
 ## v0.4.0
 
 - **New: colour buttons with DAK's tmux-style tags.** DAK (>= 0.13, `markup`

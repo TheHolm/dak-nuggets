@@ -376,8 +376,8 @@ test_simultaneous_events_ordered_by_key(void)
 }
 
 /**
- * When time and identity hash are both equal, the event kind decides, so a
- * start is printed before an end landing on the same second.
+ * When time and identity hash are both equal, the event kind decides, so an
+ * end is printed before a start landing on the same second.
  */
 static void
 test_simultaneous_events_ordered_by_kind(void)
@@ -390,9 +390,47 @@ test_simultaneous_events_ordered_by_kind(void)
     nm_consider(&nm, FALSE, NOW + HOURS(1), NOW + HOURS(2), KEY_LOW);
 
     g_autofree gchar *out = nm_format(&nm, NM_DEFAULT_LINES, NULL);
-    g_assert_cmpstr(out, ==, " 01:00\n-01:00");
+    g_assert_cmpstr(out, ==, "-01:00\n 01:00");
 
     nm_clear(&nm);
+}
+
+/**
+ * The kind tie-break takes priority over identity hash: a different
+ * meeting's end landing on the same second as another meeting's start sorts
+ * first regardless of which key is numerically lower, and regardless of
+ * which of the two was offered to nm_consider() first. This is the
+ * realistic case - two unrelated meetings never share a key - unlike the
+ * forced-key scenario above.
+ */
+static void
+test_simultaneous_different_meetings_end_before_start(void)
+{
+    NextMeeting end_first;
+    nm_init(&end_first, NOW);
+
+    /* KEY_HIGH's end and KEY_LOW's start coincide; KEY_LOW would sort first
+     * on identity hash alone, but the end must still come first. */
+    nm_consider(&end_first, FALSE, NOW - HOURS(1), NOW + HOURS(1), KEY_HIGH);
+    nm_consider(&end_first, FALSE, NOW + HOURS(1), NOW + HOURS(2), KEY_LOW);
+
+    NextMeeting start_first;
+    nm_init(&start_first, NOW);
+
+    /* Same two events, offered in the opposite order. */
+    nm_consider(&start_first, FALSE, NOW + HOURS(1), NOW + HOURS(2), KEY_LOW);
+    nm_consider(&start_first, FALSE, NOW - HOURS(1), NOW + HOURS(1), KEY_HIGH);
+
+    g_autofree gchar *out_end_first = nm_format(&end_first, NM_DEFAULT_LINES,
+                                                NULL);
+    g_autofree gchar *out_start_first = nm_format(&start_first,
+                                                  NM_DEFAULT_LINES, NULL);
+
+    g_assert_cmpstr(out_end_first, ==, "-01:00\n 01:00");
+    g_assert_cmpstr(out_start_first, ==, "-01:00\n 01:00");
+
+    nm_clear(&end_first);
+    nm_clear(&start_first);
 }
 
 /**
@@ -1160,6 +1198,8 @@ main(int argc, char *argv[])
                     test_simultaneous_events_ordered_by_key);
     g_test_add_func("/next-meeting/simultaneous-by-kind",
                     test_simultaneous_events_ordered_by_kind);
+    g_test_add_func("/next-meeting/simultaneous-different-meetings-end-before-start",
+                    test_simultaneous_different_meetings_end_before_start);
     g_test_add_func("/next-meeting/key-distinguishes-fields",
                     test_key_distinguishes_fields);
     g_test_add_func("/next-meeting/key-pinned", test_key_is_pinned);
