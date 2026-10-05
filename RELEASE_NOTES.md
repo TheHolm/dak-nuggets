@@ -20,7 +20,19 @@ parses this structure to build each GitHub Release's body, printing from a
 No releases yet - this file gains its first `## vYYYY.MM.DD` entry when the
 first collection-wide tag is cut.
 
+## v2026.10.05 — gnome-next-meeting 0.4.1
+
+### User-facing changes
+- Fix: a meeting ending at the exact same second another one starts now
+  always has its countdown shown above the starting meeting's, instead of
+  the order depending on the two meetings' internal identity hashes.
+
+### Details
+- See `gnome-next-meeting/RELEASE_NOTES.md` (v0.4.1).
+- `opencode-podman-status` is unchanged and re-released at 0.4.0.
+
 ## v2026.09.30 — opencode-podman-status 0.4.0
+
 
 ### User-facing changes
 - New: `opencode-podman-status` ships an optional window-title plugin that puts

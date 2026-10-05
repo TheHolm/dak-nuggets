@@ -79,8 +79,10 @@ typedef enum {
  * contributes only an end event; a meeting still to come contributes only a
  * start event.
  *
- * The numeric order matters: it is the last tie-break when sorting events, so
- * a start sorts before an end which falls at the very same second.
+ * When two events land on the exact same second, nm_event_compare() places
+ * an end before a start, so a meeting wrapping up is shown above a different
+ * meeting beginning right then; this does not depend on the enum's own
+ * numeric values.
  */
 typedef enum {
     NM_EVENT_START = 0,
