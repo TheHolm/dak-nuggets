@@ -17,6 +17,11 @@ There is deliberately no shared runtime or common dependency between the
 programs in this repo: each one is self-contained, in whatever language and
 build system fits its job, and documents itself in its own subdirectory.
 
+
+# THIS IS VIBE CODED GARBAGE, USE ON YOUR OWN RISK     
+
+I did not check what is in the code at all, so who knows what it is really doing.
+
 ## Included programs
 
 | Program | Platforms |
