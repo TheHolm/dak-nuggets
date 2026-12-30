@@ -1,0 +1,25 @@
+# cargo-deny configuration (https://embarkstudios.github.io/cargo-deny/),
+# read by the weekly dependency security check (.github/workflows/
+# advisories.yml, which runs `cargo deny check advisories` for every Rust
+# program in the repository). Each Rust program carries its own copy so the
+# policy can differ per program; a program without one gets cargo-deny's
+# defaults, under which a yanked crate is only a warning.
+
+[graph]
+# This program is Linux-only (see its README.markdown).
+targets = ["x86_64-unknown-linux-gnu"]
+
+[advisories]
+version = 2
+# A yanked crate fails the check, not just warns: the author withdrew that
+# release, usually for a defect or a security problem.
+yanked = "deny"
+# Unmaintained crates are reported but do not fail the check on their own;
+# a vulnerability advisory always does.
+unmaintained = "none"
+
+[sources]
+# Everything comes from crates.io: no other registry, no git dependencies.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
