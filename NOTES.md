@@ -229,6 +229,10 @@ Generic, language-agnostic tooling:
   `base.txz` - see below. Tests: `scripts/test_fetch_freebsd_deps.py`, run
   directly with `python3` (not wired into the root Makefile - `scripts/` is
   shared tooling, not one of the per-program `PROGRAMS`).
+- `advisory-issue.py` - turns the weekly advisory check's `cargo deny` reports
+  into one GitHub issue; see "Weekly dependency advisory check" below. Tests:
+  `scripts/test_advisory_issue.py` (plain `python3`, same arrangement as the
+  FreeBSD script's), using real reports saved in `scripts/fixtures/`.
 - `extract-release-notes.sh`, `check-target-freshness.sh` - reused verbatim
   from TheHolm/dak; see that repo's own `NOTES.md`/`AGENTS.md` for background.
 - `lib-timing.sh` - sourced (never executed) by the scripts below to report
@@ -435,6 +439,58 @@ the CI build links against. Re-check when moving to a newer LTS - the
 `-1.2-27t64` soname/t64 suffix is exactly the kind of thing that changes
 between releases (22.04 shipped `libedataserver-1.2-26`) - and update
 `release.yaml`'s `DEB_DEPENDS` if it differs.
+
+## Weekly dependency advisory check
+
+`.github/workflows/advisories.yml` runs on GitHub (the public mirror) every
+Monday, on manual dispatch, and on a push to master that touches a
+`Cargo.lock`, a `deny.toml` or the workflow itself. It runs `cargo deny
+check advisories` (security advisories and yanked crates) and keeps **one**
+issue labelled `cargo-deny` in step with the result via
+`scripts/advisory-issue.py`: opened on findings, commented and rewritten when
+the findings change, left alone when they do not (a weekly run never repeats
+itself), closed by the first clean run. It is a copy of TheHolm/md_viewer's
+check, generalised to several programs.
+
+- **It covers every top-level directory with a `Cargo.lock`**, found at run
+  time, so a new Rust helper needs no workflow change: commit its
+  `Cargo.lock` and give it a `deny.toml` (copy `opencode-podman-status/
+  deny.toml`). The `deny.toml` matters: without one cargo-deny only *warns* on
+  a yanked crate. `scripts/test_advisory_issue.py` fails if a Rust program has
+  no `deny.toml` with `yanked = "deny"`. No `Cargo.lock` anywhere fails the
+  run, so the check cannot silently cover nothing.
+- **One program failing never hides another**: each runs into its own report,
+  the issue's table has a Program column, and the issue script refuses to touch
+  the issue at all if *any* report is untrustworthy (no summary, a failing
+  cargo-deny with no findings - typically the advisory database could not be
+  fetched, mismatched counts). A broken run must never close a real issue.
+- **The issue is public**, so only validated fields (advisory ID, crate,
+  version, fix, escaped title, program directory) are ever written to it,
+  never log lines, paths or CI environment values.
+- **No actions (`uses:`)**: checkout is a plain `git fetch`, so the mirror's
+  Actions setting can stay at "Allow TheHolm actions and reusable workflows".
+  Adding an action means changing that setting and the test. The only
+  credential is the built-in `GITHUB_TOKEN` (read code, write issues).
+- **It must never push or open pull requests**: the Gitea push mirror
+  overwrites anything changed on the GitHub side.
+- **Rust image and cargo-deny are pinned** (`rust:1.98-trixie`, cargo-deny
+  0.22.3 `--locked`); bump them together, and check a new cargo-deny's
+  minimum Rust version against the image. cargo-deny is installed afresh each
+  run (about three minutes), so there is no cache to go stale.
+- **GitHub disables a scheduled workflow after 60 days without repository
+  activity** (it emails first); re-enable it in the Actions tab.
+- **Not covered**: `gnome-next-meeting` is C and links GLib and Evolution Data
+  Server dynamically from the host (the `.deb` and `.pkg` only declare them as
+  dependencies), so advisories in those libraries are fixed by the host's own
+  security updates, not by a release here. The Woodpecker release pipeline
+  does not run `cargo deny`; this check is deliberately separate and does not
+  gate releases.
+- **Re-creating the test fixtures**: `scripts/fixtures/cargo-deny-findings.json`
+  is `cargo deny --format json check advisories 2> file` run in
+  `opencode-podman-status` with its `Cargo.lock` from before the 0.4.1 update
+  (`git show 40debfb:opencode-podman-status/Cargo.lock`); `-clean.json` is the
+  same on the current lockfile. Check a saved report for local paths before
+  committing it (the repo is public).
 
 ## Adding a new program's release steps
 

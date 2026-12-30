@@ -85,6 +85,9 @@ Top level:
 - `.woodpecker/` — CI: `release.yaml` (tag-triggered packaging/publishing) and
   `check-target-freshness.yaml` (monthly staleness check of the pinned OS
   versions)
+- `.github/workflows/` — GitHub-only automation on the public mirror:
+  `advisories.yml`, the weekly `cargo deny` security check of every Rust
+  program (see `NOTES.md`). Never builds or releases anything
 - `AGENTS.md` — this file
 - `LICENSE` — GNU Affero GPL v3 or later (`AGPL-3.0-or-later`)
 
