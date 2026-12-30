@@ -1,5 +1,35 @@
 # Release notes — opencode-podman-status
 
+## v0.4.1
+
+- **Security maintenance: dependency updates, no functional change.** The
+  locked `serde` family and `serde_json` are updated to current releases.
+  The previously locked `serde`, `serde_core` and `serde_derive` 1.0.229 had
+  been yanked from crates.io, and the locked `serde_json` 1.0.151 was
+  affected by three published advisories (RUSTSEC-2026-0649, -0650 and
+  -0659). None of them is reachable from this program in a meaningful way
+  (see Details), but the lockfile should not pin yanked or advisory-affected
+  releases.
+
+Details:
+
+- `Cargo.lock` only: `serde`, `serde_core`, `serde_derive` 1.0.229 -> 1.0.230
+  and `serde_json` 1.0.151 -> 1.0.158. No other crate moved, and
+  `Cargo.toml`'s dependency requirements (`serde = "1"`, `serde_json = "1"`,
+  `libc = "0.2"`) are unchanged.
+- RUSTSEC-2026-0649 (`RawValue` deserialized from a `Map` skips validation)
+  and RUSTSEC-2026-0659 (`bool` map key can yield a non-UTF-8 error message)
+  need `RawValue` / `bool`-keyed maps, which this program never uses.
+- RUSTSEC-2026-0650 (stack overflow parsing a `Value` from crafted input,
+  bypassing the nesting limit) applies in principle to the `serde_json::Value`
+  parse of `podman ps` output in `src/discover.rs`; that input is local, so
+  the practical risk was low.
+- Checked with the crates.io per-version API (yanked flag) and OSV's
+  `crates.io` ecosystem query for every locked crate; after the update none
+  is yanked and none has an advisory.
+- The status plugin's reported `VERSION` follows `Cargo.toml` (now 0.4.1).
+- `cargo test`: 224 passed. `cargo clippy --all-targets`: no warnings.
+
 ## v0.4.0
 
 - **New: optional window-title plugin.** A second plugin, independent of the

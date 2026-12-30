@@ -138,7 +138,7 @@ steps:
       # members explicitly, not via a file list. See TheHolm/dak's NOTES.md
       # section 1.4a - re-verify this list if scripts/check-target-freshness.sh
       # flags the FreeBSD pin as stale (sonames do change between releases).
-      - curl -fsSL -o /tmp/base.txz https://download.freebsd.org/releases/amd64/amd64/15.1-RELEASE/base.txz
+      - curl -fsSL -o /tmp/base.txz https://download.freebsd.org/releases/amd64/amd64/15.2-RELEASE/base.txz
       - step_done "download base.txz"
       - >-
         tar -xJf /tmp/base.txz -C /opt/freebsd-sysroot

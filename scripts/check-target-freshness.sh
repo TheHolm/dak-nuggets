@@ -9,7 +9,7 @@
 # in .woodpecker/release.yaml:
 #   1. Has Debian trixie been demoted from "stable" to "oldstable"?
 #   2. Is Ubuntu 26.04 still the latest LTS release?
-#   3. Is FreeBSD 15.1-RELEASE still the latest FreeBSD release?
+#   3. Is FreeBSD 15.2-RELEASE still the latest FreeBSD release?
 #
 # Exits non-zero (so the CI job shows red) if any pin is stale - that's the
 # whole point, to be loud rather than silently drift. Exits non-zero on a
@@ -28,7 +28,7 @@ set -euo pipefail
 # noticing the two have diverged.
 DEBIAN_CODENAME_PINNED="trixie"
 UBUNTU_LTS_PINNED="26.04"
-FREEBSD_RELEASE_PINNED="15.1-RELEASE"
+FREEBSD_RELEASE_PINNED="15.2-RELEASE"
 
 stale=0
 

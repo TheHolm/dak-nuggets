@@ -1,5 +1,31 @@
 # Release notes — gnome-next-meeting
 
+## v0.4.2
+
+- **Security maintenance: FreeBSD package now built against FreeBSD 15.2.**
+  No functional change and no source change: the program, its CLI and the
+  Debian/Ubuntu packages are identical to 0.4.1. The FreeBSD `.pkg` is now
+  cross-compiled against the 15.2-RELEASE base system instead of 15.1, so it
+  links the current base libraries (libc and friends) rather than ones from a
+  superseded release.
+
+Details:
+
+- `.woodpecker/release.yaml`: the `base.txz` URL for the FreeBSD sysroot
+  moves from 15.1-RELEASE to 15.2-RELEASE; `scripts/check-target-freshness.sh`
+  `FREEBSD_RELEASE_PINNED` follows (it reports the pin current again).
+- The sysroot member list was re-verified against the 15.2 `base.txz`: every
+  listed file extracts, no symlink dangles, and the sonames are unchanged
+  (`libc.so.7`, `libm.so.5`, `libutil.so.10`, `librt.so.1`, `libthr.so.3`,
+  `libgcc_s.so.1`). The clang `--target` stays `x86_64-unknown-freebsd15`
+  (the major ABI), and `fetch-freebsd-deps.py` already follows the
+  `FreeBSD:15:amd64/latest` package repository, so neither needed a change.
+- This is the same bump for every FreeBSD build, but only this program is
+  packaged for FreeBSD today (`opencode-podman-status` is Linux-only).
+- The FreeBSD CI step cannot be exercised outside CI; the first tagged release
+  after this is its real test (the step is `failure: ignore`, so a break never
+  blocks the Linux packages).
+
 ## v0.4.1
 
 - **Fix: a meeting ending exactly when another starts now always sorts
