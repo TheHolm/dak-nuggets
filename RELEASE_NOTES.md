@@ -20,6 +20,21 @@ parses this structure to build each GitHub Release's body, printing from a
 No releases yet - this file gains its first `## vYYYY.MM.DD` entry when the
 first collection-wide tag is cut.
 
+## v2026.12.31 — opencode-podman-status 0.4.1, gnome-next-meeting 0.4.2
+
+### User-facing changes
+- Security maintenance, no functional change. `opencode-podman-status` updates
+  its JSON dependencies (`serde`, `serde_json`) past a yanked release and three
+  published `serde_json` advisories.
+- The FreeBSD package of `gnome-next-meeting` is now built against
+  FreeBSD 15.2 instead of 15.1.
+
+### Details
+- See `opencode-podman-status/RELEASE_NOTES.md` (v0.4.1) and
+  `gnome-next-meeting/RELEASE_NOTES.md` (v0.4.2).
+- Heading date is the date the work was done; rename it to the real tag if the
+  release is cut on a different day.
+
 ## v2026.10.05 — gnome-next-meeting 0.4.1
 
 ### User-facing changes
