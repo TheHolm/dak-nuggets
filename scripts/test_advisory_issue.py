@@ -132,6 +132,34 @@ class ParseReportTests(unittest.TestCase):
         self.assertEqual(len(m.parse_report(text, 1, "prog")), 1)
 
 
+class UnmaintainedTests(unittest.TestCase):
+    """An unmaintained advisory is a finding like any other error.
+
+    SYNTHETIC: the saved fixtures contain no unmaintained crate (the real
+    tree was clean when `unmaintained = "all"` was set), so this report line
+    is built by hand in the shape of the vulnerability ones, minus the
+    `Solution:` note that unmaintained advisories do not carry.
+    """
+
+    def test_unmaintained_finding_is_kept_and_rendered(self):
+        text = "\n".join(
+            [
+                diagnostic(
+                    code="unmaintained",
+                    advisory={"id": "RUSTSEC-2026-9999", "title": "foo is unmaintained"},
+                    graphs=[{"Krate": {"name": "foo", "version": "0.3.1"}}],
+                    notes=["ID: RUSTSEC-2026-9999"],
+                ),
+                summary(1),
+            ]
+        )
+        (f,) = m.parse_report(text, 1, "prog")
+        self.assertEqual((f["kind"], f["crate"], f["fix"]), ("unmaintained", "foo", "none known"))
+        body = m.issue_body([f])
+        self.assertIn("| `prog` | unmaintained |", body)
+        self.assertIn("RUSTSEC-2026-9999", body)
+
+
 class SanitisingTests(unittest.TestCase):
     """Nothing hostile from a report reaches the (public) issue text."""
 
@@ -345,6 +373,8 @@ class WorkflowTests(unittest.TestCase):
                 with open(deny, encoding="utf-8") as f:
                     text = f.read()
                 self.assertRegex(text, r'(?m)^yanked = "deny"')
+                self.assertRegex(text, r'(?m)^unmaintained = "all"')
+                self.assertRegex(text, r'(?m)^unsound = "all"')
                 self.assertRegex(text, r'(?m)^unknown-git = "deny"')
 
 

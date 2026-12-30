@@ -473,6 +473,25 @@ check, generalised to several programs.
   credential is the built-in `GITHUB_TOKEN` (read code, write issues).
 - **It must never push or open pull requests**: the Gitea push mirror
   overwrites anything changed on the GitHub side.
+- **Strictness: `unmaintained = "all"` and `unsound = "all"`** in
+  `opencode-podman-status/deny.toml`, on top of `yanked = "deny"`. Any
+  unmaintained or unsound RustSec advisory on any crate in the tree, direct or
+  transitive, fails the check and opens the issue (md_viewer ignores
+  unmaintained crates, but there the check also gates releases; here it gates
+  nothing). The tree was clean when this was set (checked against RustSec on
+  2026-12-31: all 12 crates, exit 0). **Expect to loosen it one day**: a
+  transitive crate we cannot replace may get flagged and keep the job red.
+  Options, in order of preference: (1) a narrow `ignore` entry in that
+  program's `deny.toml`, `{ id = "RUSTSEC-...", reason = "...", expiry =
+  "YYYY-MM-DD" }`, which is temporary and re-flags when it expires; (2)
+  `"workspace"` for the option (direct dependencies only); (3) `"none"`. No
+  script change is needed: `advisory-issue.py` reads every `error`
+  diagnostic whatever its kind (an unmaintained one shows kind `unmaintained`
+  and fix "none known", as it has no `Solution:` note). There is no warn-only
+  level: with `version = 2` these advisories are errors or ignored, and the
+  script reads only errors. `scripts/test_advisory_issue.py` fails if a Rust
+  program's `deny.toml` loosens these without the test being updated
+  (its unmaintained test uses a synthetic report line - no real one exists).
 - **Rust image and cargo-deny are pinned** (`rust:1.98-trixie`, cargo-deny
   0.22.3 `--locked`); bump them together, and check a new cargo-deny's
   minimum Rust version against the image. cargo-deny is installed afresh each

@@ -14,9 +14,14 @@ version = 2
 # A yanked crate fails the check, not just warns: the author withdrew that
 # release, usually for a defect or a security problem.
 yanked = "deny"
-# Unmaintained crates are reported but do not fail the check on their own;
-# a vulnerability advisory always does.
-unmaintained = "none"
+# A vulnerability advisory always fails the check. So do unmaintained and
+# unsound advisories ("all" = any crate in the tree, direct or transitive).
+# This is deliberately strict and may need loosening one day: if a crate we
+# cannot replace gets flagged, prefer a narrow `ignore` entry with a reason
+# and an expiry, then "workspace" (direct dependencies only), then "none".
+# See NOTES.md, "Weekly dependency advisory check".
+unmaintained = "all"
+unsound = "all"
 
 [sources]
 # Everything comes from crates.io: no other registry, no git dependencies.
